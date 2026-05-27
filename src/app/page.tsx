@@ -80,7 +80,7 @@ export default function Home() {
               </Button>
             </div>
           </Card>
-          <section className="bg-gradient-to-b from-white to-[#EDE8F3] -mx-10 w-screen py-10">
+          <section className="bg-gradient-to-b from-white to-[#EDE8F3] w-screen">
             <div className="flex flex-col md:flex-row gap-20 w-full justify-end">
               <div className="flex flex-col gap-4 w-[450px]">
                 <Card>

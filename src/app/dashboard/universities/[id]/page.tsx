@@ -40,7 +40,7 @@ export default function UniversityDetailPage() {
         setUniversity(universityData);
 
         const teamsResponse = await getUniversityTeams(universityId);
-        setTeams(teamsResponse);
+        setTeams(teamsResponse.teams);
 
         setLoading(false);
       } catch (err) {
