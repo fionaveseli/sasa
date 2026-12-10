@@ -64,7 +64,7 @@ function MatchBox({ match }: { match: BracketMatch }) {
       <div className="h-px bg-line" />
       <TeamRow team={match.teams[1]} decided={decided} />
       {disputed && (
-        <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-rose-500">
+        <span className="absolute left-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-rose-500">
           <span className="sr-only">Disputed</span>
         </span>
       )}
