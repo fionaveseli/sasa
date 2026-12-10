@@ -1,11 +1,10 @@
-import { Card, CardContent } from "@/components/ui/card";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import DeleteTeamModal from "../modal/delete-team-modal";
 import JoinTeamModal from "../modal/join-team-modal";
 import LeaveTeamModal from "../modal/leave-team-modal";
 import { Button } from "../ui/button";
-import { Badge } from "../ui/badge";
+import { AvatarStack, TeamCrest } from "../team-avatar";
 
 interface JoinTeamProps {
   teamId: number;
@@ -43,121 +42,98 @@ export default function JoinTeam({
 
   return (
     <>
-      <Card
+      <div
+        role={isUserTeam || isUniversityManager ? "link" : undefined}
+        tabIndex={isUserTeam || isUniversityManager ? 0 : undefined}
         onClick={() => {
           if (isUserTeam || isUniversityManager) {
-            localStorage.setItem(
-              "selectedTeam",
-              JSON.stringify({ id: teamId })
-            );
+            localStorage.setItem("selectedTeam", JSON.stringify({ id: teamId }));
             window.location.href = `/dashboard/teams/${teamId}`;
           }
         }}
-        className={`p-2 h-full flex flex-col transition-all duration-200 ${
+        className={`group relative flex h-full flex-col gap-4 rounded-2xl border bg-white p-5 shadow-soft transition-all duration-200 ${
           isUserTeam
-            ? "border-secondary border-2 cursor-pointer hover:shadow-lg"
-            : "cursor-pointer"
+            ? "cursor-pointer border-primary/40 ring-2 ring-lime"
+            : isUniversityManager
+              ? "cursor-pointer border-line hover:-translate-y-0.5 hover:border-primary/30"
+              : "border-line"
         }`}
       >
-        <CardContent className="flex p-2 pb-1 flex-col items-start text-center gap-2 flex-grow">
-          <div className="flex gap-3 items-start w-full">
-            <img
-              src={image || "/teamtigers.svg"}
-              alt="Team Logo"
-              className="w-20 h-20 rounded-full object-cover"
-              onError={(e) => {
-                // Fallback if the team logo URL is invalid
-                e.currentTarget.src = "/teamtigers.svg";
-              }}
-            />
-            <div className="flex flex-col items-start">
-              <h2 className="text-xl font-semibold text-gray-800">
-                {teamName}
-              </h2>
+        <div className="flex items-start gap-3">
+          <TeamCrest name={teamName} logo={image} className="h-14 w-14" />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <h2 className="truncate text-lg font-semibold text-ink">{teamName}</h2>
               {isUserTeam && (
-                <Badge
-                  className="h-6 px-3 text-xs border-secondary mt-1"
-                  variant={"outline"}
-                >
-                  Your Team
-                </Badge>
+                <span className="shrink-0 rounded-full bg-lime px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-plum">
+                  Your team
+                </span>
               )}
             </div>
+            <p className="truncate text-sm text-subtle">{university}</p>
           </div>
+        </div>
 
-          <div className="text-start flex flex-col gap-2 text-sm text-gray-500 w-full">
-            <div className="flex flex-col gap-2">
-              <p>
-                <span className="text-gray-700">University:</span> {university}
-              </p>
+        {bio && <p className="line-clamp-2 text-sm leading-relaxed text-ink/80">{bio}</p>}
 
-              <p>
-                <span className="text-gray-700">Members:</span>{" "}
-                <span className="text-primary">{members.join(", ")}</span>
-              </p>
-
-              <p>
-                <span className="text-gray-700">Team Name:</span> {name}
-              </p>
-
-              <p>
-                <span className="text-gray-700">Bio:</span> {bio}
-              </p>
-            </div>
-            <div
-              className={`text-sm font-medium px-3 py-1 rounded-md w-fit ${
-                isFull
-                  ? "bg-gray-200 text-gray-600"
-                  : "bg-purple-100 text-purple-700"
-              }`}
-            >
-              {places} {places === 1 ? "place" : "places"} left!
+        <div className="mt-auto flex items-center justify-between gap-3">
+          {members.length > 0 ? (
+            <AvatarStack names={members} />
+          ) : (
+            <span className="text-sm text-subtle">No members yet</span>
+          )}
+          <div className="text-right">
+            <p className="text-xs text-subtle">
+              {members.length} of {members.length + places} spots
+            </p>
+            <div className="mt-1 flex justify-end gap-1">
+              {Array.from({ length: members.length + places }).map((_, index) => (
+                <span
+                  key={index}
+                  className={`h-1.5 w-5 rounded-full ${
+                    index < members.length ? "bg-primary" : "bg-line"
+                  }`}
+                />
+              ))}
             </div>
           </div>
-        </CardContent>
-        <div className="p-2 mt-auto w-full">
+        </div>
+
+        <div>
           {isUniversityManager ? (
             <Button
-              variant="destructive"
+              variant="outline"
               size="sm"
-              className="w-full flex items-center gap-1"
+              className="w-full text-rose-600 hover:border-rose-200 hover:bg-rose-50"
               onClick={(e) => {
                 e.stopPropagation();
                 setIsDeleteModalOpen(true);
               }}
             >
-              <Trash2 size={16} /> Delete Team
+              <Trash2 size={16} /> Delete team
             </Button>
           ) : isUserTeam ? (
-            <div className="flex flex-col gap-2">
-              <Button
-                variant="secondary"
-                className="w-full"
-                onClick={(e) => (
-                  e.stopPropagation(), setIsLeaveModalOpen(true)
-                )}
-              >
-                Leave Team
-              </Button>
-            </div>
-          ) : (
             <Button
-              variant="submit"
-              className={`w-full ${
-                isFull || disableJoin
-                  ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                  : ""
-              }`}
-              onClick={() =>
-                !isFull && !disableJoin && setIsJoinModalOpen(true)
-              }
-              disabled={isFull || disableJoin}
+              variant="outline"
+              className="w-full"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsLeaveModalOpen(true);
+              }}
             >
-              {isFull ? "Full" : disableJoin ? "Already in a team" : "Join"}
+              Leave team
+            </Button>
+          ) : isFull || disableJoin ? (
+            <p className="flex h-9 items-center justify-center rounded-full bg-surface text-sm text-subtle">
+              {isFull ? "Team is full" : "You're already in a team"}
+            </p>
+          ) : (
+            <Button className="w-full" onClick={() => setIsJoinModalOpen(true)}>
+              Join team
             </Button>
           )}
         </div>
-      </Card>
+      </div>
       <JoinTeamModal
         isOpen={isJoinModalOpen}
         onClose={() => setIsJoinModalOpen(false)}

@@ -1,17 +1,24 @@
 "use client";
 
+import { StatusBadge } from "@/components/status-badge";
 import { getCurrentTournament, getTournaments, updateTournamentStatus, registerTeamInTournament } from "@/api/tournamentService";
 import { getSearchParams } from "@/utils/paginationUtils";
 import { useSearchParams } from "next/navigation";
 import { useContext, useEffect, useState } from "react";
 import Table from "../table";
-import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
-import { List } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 import { AppContext } from "@/context/app-context";
 import CreateTournamentModal from "../modal/create-tournament-modal";
 import { toast } from "sonner";
 import SearchInput from "../search-input";
+
+const formatDate = (value: string) =>
+  new Date(value).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 
 interface TournamentProps {
   type: "university" | "international";
@@ -40,178 +47,134 @@ export default function Tournament({ type }: TournamentProps) {
   const columns = [
     {
       accessorKey: "name",
-      header: () => <div className="text-center">TOURNAMENT NAME</div>,
+      header: "Tournament",
       cell: ({ row }: { row: { original: any } }) => (
-        <div className="text-left">{row.original.name}</div>
+        <div className="min-w-[160px]">
+          <p className="font-medium text-ink">{row.original.name}</p>
+          {row.original.university?.name && (
+            <p className="text-xs text-subtle">{row.original.university.name}</p>
+          )}
+        </div>
       ),
     },
     {
       accessorKey: "start_date",
-      header: () => <div className="text-center">START DATE</div>,
+      header: "Dates",
       cell: ({ row }: { row: { original: any } }) => (
-        <div className="text-center">{row.original.start_date}</div>
-      ),
-    },
-    {
-      accessorKey: "end_date",
-      header: () => <div className="text-center">END DATE</div>,
-      cell: ({ row }: { row: { original: any } }) => (
-        <div className="text-center">{row.original.end_date}</div>
+        <span className="whitespace-nowrap text-subtle">
+          {row.original.start_date} – {row.original.end_date}
+        </span>
       ),
     },
     {
       accessorKey: "status",
-      header: () => <div className="text-center">STATUS</div>,
-      cell: ({ row }: { row: { original: any } }) => (
-        <div className="text-center">{getStatusBadge(row.original.status)}</div>
-      ),
+      header: "Status",
+      cell: ({ row }: { row: { original: any } }) =>
+        getStatusBadge(row.original.status),
     },
     {
       accessorKey: "teams_count",
-      header: () => <div className="text-center">TEAMS PARTICIPATING</div>,
+      header: "Teams",
       cell: ({ row }: { row: { original: any } }) => (
-        <div className="text-center">{row.original.teams_count}</div>
+        <span className="tabular-nums text-ink">{row.original.teams_count}</span>
       ),
     },
-    {
-      accessorKey: "join",
-      header: () => <div className="text-center">JOIN</div>,
-      cell: ({ row }: { row: { original: any } }) => {
-        const tournament = row.original;
+    ...(userRole === "student"
+      ? [
+          {
+            accessorKey: "join",
+            header: "Join",
+            cell: ({ row }: { row: { original: any } }) => {
+              const tournament = row.original;
+              const isSameUniversity =
+                user?.universityId === tournament.university?.id;
 
-        const isStudent = userRole === "student";
-        const isSameUniversity =
-          user?.universityId === tournament.university?.id;
+              const teamIdString =
+                typeof window !== "undefined"
+                  ? localStorage.getItem("teamId")
+                  : null;
+              const teamId = teamIdString ? parseInt(teamIdString, 10) : null;
+              const alreadyJoined = tournament.teams?.some(
+                (team: any) => team.id === teamId,
+              );
+              const isOpen = tournament.status === "registering";
 
-        const teamIdString =
-          typeof window !== "undefined" ? localStorage.getItem("teamId") : null;
-        const teamId = teamIdString ? parseInt(teamIdString, 10) : null;
-        const alreadyJoined = tournament.teams?.some(
-          (team: any) => team.id === teamId,
-        );
-
-        const isOpen = tournament.status === "registering";
-        const canJoin =
-          isStudent && isSameUniversity && !alreadyJoined && isOpen;
-
-        let label = "Join";
-        if (!isStudent) label = "Not Allowed";
-        else if (!isSameUniversity) label = "Different University";
-        else if (alreadyJoined) label = "Already Joined";
-        else if (!isOpen) label = "Closed";
-
-        return (
-          <div className="text-center">
-            <Button
-              variant="secondary"
-              onClick={() => handleJoinTournament(tournament.id)}
-              disabled={!canJoin}
-            >
-              {label}
-            </Button>
-          </div>
-        );
-      },
-    },
-    {
-      accessorKey: "activate",
-      header: () => <div className="text-center">ACTIVATE</div>,
-      cell: ({ row }: { row: { original: any } }) => {
-        const tournament = row.original;
-        const isUniversityManager = userRole === "university_manager";
-        const isRegistering = tournament.status === "registering";
-
-        if (!isUniversityManager || !isRegistering) return null;
-
-        return (
-          <div className="text-center">
-            <Button
-              variant="outline"
-              onClick={() => handleActivateTournament(tournament.id)}
-            >
-              Activate
-            </Button>
-          </div>
-        );
-      },
-    },
+              if (alreadyJoined) {
+                return (
+                  <span className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700">
+                    <Check className="h-4 w-4" /> Joined
+                  </span>
+                );
+              }
+              if (isSameUniversity && isOpen) {
+                return (
+                  <Button
+                    variant="accent"
+                    size="sm"
+                    onClick={() => handleJoinTournament(tournament.id)}
+                  >
+                    Join
+                  </Button>
+                );
+              }
+              return (
+                <span className="text-sm text-subtle">
+                  {!isSameUniversity ? "Other university" : "Closed"}
+                </span>
+              );
+            },
+          },
+        ]
+      : []),
+    ...(userRole === "university_manager"
+      ? [
+          {
+            accessorKey: "activate",
+            header: "Manage",
+            cell: ({ row }: { row: { original: any } }) => {
+              const tournament = row.original;
+              if (tournament.status !== "registering") {
+                return <span className="text-sm text-subtle">–</span>;
+              }
+              return (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleActivateTournament(tournament.id)}
+                >
+                  Start
+                </Button>
+              );
+            },
+          },
+        ]
+      : []),
     {
       accessorKey: "details",
-      header: () => <div className="text-center">Details</div>,
+      header: () => <span className="sr-only">Details</span>,
       cell: ({ row }: { row: { original: any } }) => (
-        <div className="text-center">
+        <div className="flex justify-end">
           <Button
-            className="border-0 hover:text-primary bg-transparent"
-            variant={"outline"}
+            variant="ghost"
+            size="sm"
             onClick={() => handleViewTournament(row.original.id)}
+            aria-label={`View ${row.original.name}`}
           >
-            <List />
-            <span className="sr-only">View tournament</span>
+            View <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
       ),
     },
   ];
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "draft":
-        return (
-          <Badge
-            variant="outline"
-            className="bg-yellow-100 text-yellow-800 border-yellow-200"
-          >
-            Draft
-          </Badge>
-        );
-      case "registering":
-        return (
-          <Badge
-            variant="outline"
-            className="bg-purple-100 text-purple-800 border-purple-200"
-          >
-            Registering
-          </Badge>
-        );
-      case "active":
-      case "in_progress":
-        return (
-          <Badge
-            variant="outline"
-            className="bg-blue-100 text-blue-800 border-blue-200"
-          >
-            In Progress
-          </Badge>
-        );
-      case "completed":
-        return (
-          <Badge
-            variant="outline"
-            className="bg-green-100 text-green-800 border-green-200"
-          >
-            Completed
-          </Badge>
-        );
-      case "cancelled":
-        return (
-          <Badge
-            variant="outline"
-            className="bg-red-100 text-red-800 border-red-200"
-          >
-            Cancelled
-          </Badge>
-        );
-      default:
-        return <Badge variant="outline">{status}</Badge>;
-    }
-  };
+  const getStatusBadge = (status: string) => <StatusBadge status={status} />;
 
   const formatTournaments = (data: any[]) => {
     return data.map((tournament: any, index: number) => ({
       id: tournament.id || index + 1,
       name: tournament.name,
-      start_date: new Date(tournament.start_date).toLocaleDateString(),
-      end_date: new Date(tournament.end_date).toLocaleDateString(),
+      start_date: formatDate(tournament.start_date),
+      end_date: formatDate(tournament.end_date),
       status: tournament.status,
       teams_count: tournament.teams?.length || 0,
       teams: tournament.teams || [],
@@ -296,11 +259,8 @@ export default function Tournament({ type }: TournamentProps) {
   return (
     <div className="w-full h-full flex flex-col gap-4 overflow-auto">
       <div className="w-full">
-        <div className="overflow-x-auto flex-col">
-          <div className="flex justify-end">
-            <CreateTournamentModal onCreated={fetchTournaments} />
-          </div>
-          <div className="flex gap-2 pb-2">
+        <div className="flex flex-col gap-4 overflow-x-auto">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <SearchInput
               handleSearch={(search: string) => {
                 const searchTerm = search.toLowerCase().trim();
@@ -329,6 +289,7 @@ export default function Tournament({ type }: TournamentProps) {
               }}
               placeholder="Search tournaments by name..."
             />
+            <CreateTournamentModal onCreated={fetchTournaments} />
           </div>
 
           <Table

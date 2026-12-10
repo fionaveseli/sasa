@@ -3,6 +3,7 @@
 import TabsModel from "@/components/tabs-model";
 import { TabsType } from "@/types/dto/TabsType";
 import University from "@/components/dashboard/university";
+import { PageHeader } from "@/components/page-header";
 
 enum Tabs {
   University = "University",
@@ -28,10 +29,16 @@ export default function Home() {
   ];
 
   return (
-    <TabsModel
-      tabs={tabs}
-      defaultTab={Tabs.University}
-      viewPermissions={allowedViews}
-    />
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Tournaments"
+        description="Join an open tournament, or follow the ones you're playing in."
+      />
+      <TabsModel
+        tabs={tabs}
+        defaultTab={Tabs.University}
+        viewPermissions={allowedViews}
+      />
+    </div>
   );
 }

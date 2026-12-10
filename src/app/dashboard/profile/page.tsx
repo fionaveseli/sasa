@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { AppContext } from "@/context/app-context";
 import { Pencil } from "lucide-react";
@@ -56,66 +57,56 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-medium">My Profile</h1>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader title="My profile" />
 
-      <div className="flex items-start gap-4 pb-6">
-        <div className="h-24 w-24 rounded-full bg-muted flex items-center justify-center">
-          <span className="text-2xl text-muted-foreground">
-            {user?.fullName?.charAt(0)}
-          </span>
-        </div>
-        <div className="space-y-1">
-          <h2 className="text-xl font-medium">{user?.fullName}</h2>
-          <p className="text-muted-foreground">{roleLabel}</p>
-          {universityName && (
-            <p className="text-sm text-muted-foreground">{universityName}</p>
-          )}
+      <div className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-6 shadow-soft sm:flex-row sm:items-center">
+        <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-plum text-2xl font-semibold text-lime">
+          {user?.fullName
+            ?.split(" ")
+            .map((word) => word[0])
+            .slice(0, 2)
+            .join("")}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-xl font-semibold text-ink">{user?.fullName}</h2>
+          <p className="text-subtle">
+            {roleLabel}
+            {universityName ? ` · ${universityName}` : ""}
+          </p>
         </div>
         <Button
-          size="sm"
-          variant="secondary"
-          className="ml-auto gap-2"
+          variant="outline"
+          className="gap-2 self-start sm:self-center"
           onClick={() => setIsEditModalOpen(true)}
         >
           <Pencil className="h-4 w-4" />
-          Edit
+          Edit profile
         </Button>
       </div>
 
-      <div className="space-y-6">
-        <div>
-          <h3 className="text-lg font-medium mb-4">Personal Information</h3>
-          <div className="grid grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">Name</p>
-              <p>{user?.fullName}</p>
+      <section className="rounded-2xl border border-line bg-white p-6 shadow-soft">
+        <h3 className="mb-5 text-lg font-semibold text-ink">Personal information</h3>
+        <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+          {[
+            ["Name", user?.fullName],
+            ["Role", roleLabel],
+            ["Email", user?.email],
+            ...(universityName ? [["University", universityName]] : []),
+            [
+              "Graduation year",
+              user?.graduationYear ? String(user.graduationYear) : "Not set",
+            ],
+          ].map(([label, value]) => (
+            <div key={label} className="border-b border-line pb-4">
+              <dt className="text-xs font-medium uppercase tracking-wide text-subtle">
+                {label}
+              </dt>
+              <dd className="mt-1 text-ink">{value}</dd>
             </div>
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">Role</p>
-              <p>{roleLabel}</p>
-            </div>
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">Email</p>
-              <p>{user?.email}</p>
-            </div>
-            {universityName && (
-              <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">University</p>
-                <p>{universityName}</p>
-              </div>
-            )}
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">Graduation Year</p>
-              <p>
-                {user?.graduationYear ? String(user.graduationYear) : "Not set"}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+          ))}
+        </dl>
+      </section>
 
       <EditProfileModal
         isOpen={isEditModalOpen}

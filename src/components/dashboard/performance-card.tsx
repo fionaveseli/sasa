@@ -36,7 +36,7 @@ export function PerformanceCard({ label, stats }: PerformanceCardProps) {
     {
       browser: "wins",
       visitors: percentage,
-      fill: stats.wins > 0 ? "#C7FF33" : "#4B0082",
+      fill: "#BAFF26",
     },
   ];
 
@@ -46,15 +46,17 @@ export function PerformanceCard({ label, stats }: PerformanceCardProps) {
     },
     wins: {
       label: "Wins",
-      color: stats.wins > 0 ? "#C7FF33" : "#4B0082",
+      color: "#BAFF26",
     },
   } satisfies ChartConfig;
 
   return (
     <Card className="flex flex-col">
-      <CardHeader className="items-center pb-0">
-        <CardTitle>Performance</CardTitle>
-        <CardDescription>All tournaments</CardDescription>
+      <CardHeader className="pb-0">
+        <CardDescription className="text-xs font-medium uppercase tracking-wide text-subtle">
+          All tournaments
+        </CardDescription>
+        <CardTitle className="text-lg text-ink">Performance</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 pb-0">
         <ChartContainer
@@ -72,7 +74,7 @@ export function PerformanceCard({ label, stats }: PerformanceCardProps) {
               gridType="circle"
               radialLines={false}
               stroke="none"
-              className="first:fill-muted last:fill-background"
+              className="first:fill-surface last:fill-white"
               polarRadius={[86, 74]}
             />
             <RadialBar dataKey="visitors" background cornerRadius={10} />
@@ -91,7 +93,7 @@ export function PerformanceCard({ label, stats }: PerformanceCardProps) {
                         <tspan
                           x={viewBox.cx}
                           y={viewBox.cy}
-                          className="fill-foreground text-4xl font-bold"
+                          className="fill-[#1D1430] text-4xl font-semibold"
                         >
                           {stats.wins}
                         </tspan>
@@ -112,9 +114,9 @@ export function PerformanceCard({ label, stats }: PerformanceCardProps) {
         </ChartContainer>
       </CardContent>
       <CardFooter className="flex-col gap-2 text-sm">
-        <div className="flex items-center gap-2 font-medium leading-none">
-          {percentage.toFixed(0)}% {label.toLowerCase()}{" "}
+        <div className="flex items-center gap-2 rounded-full bg-lime/30 px-3 py-1 font-medium leading-none text-plum">
           <TrendingUp className="h-4 w-4" />
+          {percentage.toFixed(0)}% {label.toLowerCase()}
         </div>
         <div className="leading-none text-muted-foreground">
           {stats.wins} {label.toLowerCase()} out of {stats.totalMatches} matches

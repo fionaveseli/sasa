@@ -49,12 +49,21 @@ export interface DashboardStats {
   tournaments: number;
 }
 
+export interface BracketTeam {
+  name: string;
+  score?: number | null;
+  isWinner?: boolean;
+}
+
+export interface BracketMatch {
+  id: number;
+  status?: string;
+  teams: BracketTeam[];
+}
+
 export interface BracketRound {
   title: string;
-  seeds: {
-    id: number;
-    teams: { name: string }[];
-  }[];
+  seeds: BracketMatch[];
 }
 
 export const getTournaments = async (universityId: number) => {
@@ -208,7 +217,11 @@ export const toBracket = (matches: Match[]): BracketRound[] => {
   const last = Math.max(...matches.map((match) => match.round_number));
   const rounds: Record<number, BracketRound> = {};
 
-  for (const match of matches) {
+  const ordered = [...matches].sort(
+    (a, b) => a.round_number - b.round_number || a.match_number - b.match_number,
+  );
+
+  for (const match of ordered) {
     const fromEnd = last - match.round_number;
     rounds[match.round_number] ??= {
       title:
@@ -216,15 +229,23 @@ export const toBracket = (matches: Match[]): BracketRound[] => {
         `Round ${match.round_number}`,
       seeds: [],
     };
+    const side = (team: Match["team1"] | null | undefined): BracketTeam => ({
+      name: team?.name ?? "TBD",
+      score:
+        match.Scores?.find((score) => score.team_id === team?.id)
+          ?.score_value ?? null,
+      isWinner: match.winner_id != null && match.winner_id === team?.id,
+    });
     rounds[match.round_number].seeds.push({
       id: match.id,
-      teams: [
-        { name: match.team1?.name ?? "TBD" },
-        { name: match.team2?.name ?? "TBD" },
-      ],
+      status: match.status,
+      teams: [side(match.team1), side(match.team2)],
     });
   }
-  return Object.values(rounds);
+  return Object.keys(rounds)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .map((round) => rounds[round]);
 };
 
 export const getTournamentBracket = async (): Promise<BracketRound[]> => {

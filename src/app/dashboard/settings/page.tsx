@@ -3,6 +3,7 @@
 import { useState, useEffect, useContext } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/page-header";
 import TabsModel from "@/components/tabs-model";
 import { TabsType } from "@/types/dto/TabsType";
 import { Eye, EyeOff, Search, RefreshCw } from "lucide-react";
@@ -188,8 +189,11 @@ export default function SettingsPage() {
       value: Tabs.Security,
       label: "Security",
       component: (
-        <div className="bg-white">
-          <h2 className="text-2xl font-medium mb-6">Change Password</h2>
+        <div className="rounded-2xl border border-line bg-white p-6 shadow-soft">
+          <h2 className="mb-1 text-lg font-semibold text-ink">Change password</h2>
+          <p className="mb-6 text-sm text-subtle">
+            At least 8 characters, with upper and lower case letters, a number and a symbol.
+          </p>
           <form onSubmit={handleSubmit} className="space-y-6 max-w-3xl">
             <div className="space-y-6">
               <div className="flex gap-6">
@@ -243,16 +247,16 @@ export default function SettingsPage() {
             value: Tabs.RoleTransfer,
             label: "Role Transfer",
             component: (
-              <div className="bg-white">
-                <h2 className="text-2xl font-medium mb-4">
-                  Select a New University Manager
+              <div className="rounded-2xl border border-line bg-white p-6 shadow-soft">
+                <h2 className="mb-1 text-lg font-semibold text-ink">
+                  Choose a new university manager
                 </h2>
-                <p className="text-gray-600 mb-6">
+                <p className="mb-6 text-sm text-subtle">
                   Choose a user from your university to transfer the role to.
                 </p>
 
                 <div className="relative mb-6">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-subtle" />
                   <Input
                     type="text"
                     placeholder="Search by name..."
@@ -275,9 +279,9 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-normal mb-6">Settings</h1>
-      <div className="bg-white rounded-xl overflow-hidden [&_[role=tablist]]:!w-48">
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Settings" />
+      <div>
         <TabsModel
           tabs={tabs}
           defaultTab={Tabs.Security}

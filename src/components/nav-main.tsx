@@ -24,20 +24,25 @@ export function NavMain({
     <SidebarGroup>
       <SidebarMenu>
         {items.map((item) => {
-          const isActive = pathname === item.url;
+          const isActive =
+            pathname === item.url ||
+            (item.url !== "/dashboard" && pathname.startsWith(item.url + "/"));
 
           return (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton tooltip={item.title} asChild>
                 <Link
                   href={item.url}
-                  className={`flex items-center gap-2 w-full px-3 py-2 rounded-md transition-colors ${
-                    isActive ? " text-white" : " text-[#A69DAF]"
+                  aria-current={isActive ? "page" : undefined}
+                  className={`flex h-10 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors ${
+                    isActive
+                      ? "bg-white/10 text-white"
+                      : "text-[#A69DAF] hover:bg-white/5 hover:text-white"
                   }`}
                 >
                   {item.icon && (
                     <item.icon
-                      className={isActive ? "text-secondary" : "text-[#A69DAF]"}
+                      className={isActive ? "text-secondary" : "text-current"}
                     />
                   )}
                   <span>{item.title}</span>
