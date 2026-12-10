@@ -1,5 +1,6 @@
 "use client";
 
+import { StatusBadge } from "@/components/status-badge";
 import { use, useContext, useEffect, useState } from "react";
 import {
   getCurrentTournament,
@@ -14,9 +15,11 @@ import TabsModel from "@/components/tabs-model";
 import SubmitScoreModal from "@/components/modal/submit-score-modal";
 import ScoreDisputeModal from "@/components/modal/score-dispute-modal";
 import type { TabsType } from "@/types/dto/TabsType";
-import { Bracket } from "@sportsgram/brackets";
+import { Bracket } from "@/components/bracket";
 import { MoonLoader } from "react-spinners";
 import { toast } from "sonner";
+import { PageHeader } from "@/components/page-header";
+import { CalendarDays, Users } from "lucide-react";
 
 interface TournamentPageProps {
   params: Promise<{ id: string }>;
@@ -81,43 +84,91 @@ export default function TournamentDetails({ params }: TournamentPageProps) {
       team1_name: match.team1?.name || "TBD",
       team2_name: match.team2?.name || "TBD",
       status: match.status,
+      winner_id: match.winner_id,
       winner_name: match.winner?.name || "-",
-      scores: match.scores || [],
+      scheduled_time: match.scheduled_time,
+      scores: match.Scores || match.scores || [],
     }));
   };
 
-  const getStatusBadge = (status: string) => {
-    const base = "border rounded px-2 py-1 text-xs";
-    const statusStyles: Record<string, string> = {
-      scheduled: "bg-yellow-100 text-yellow-800 border-yellow-200",
-      in_progress: "bg-blue-100 text-blue-800 border-blue-200",
-      pending: "bg-orange-100 text-orange-800 border-orange-200",
-      completed: "bg-green-100 text-green-800 border-green-200",
-      disputed: "bg-red-100 text-red-800 border-red-200",
-    };
-    return (
-      <span className={`${base} ${statusStyles[status] || ""}`}>
-        {status.replace("_", " ")}
-      </span>
-    );
-  };
+  const getStatusBadge = (status: string) => <StatusBadge status={status} />;
 
   const columns = [
-    { accessorKey: "id", header: "MATCH ID" },
-    { accessorKey: "round_number", header: "ROUND" },
-    { accessorKey: "match_number", header: "MATCH #" },
-    { accessorKey: "team1_name", header: "TEAM 1" },
-    { accessorKey: "team2_name", header: "TEAM 2" },
+    {
+      accessorKey: "round_number",
+      header: "Match",
+      cell: ({ row }: { row: { original: any } }) => (
+        <span className="whitespace-nowrap text-subtle">
+          Round {row.original.round_number} · #{row.original.match_number}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "team1_name",
+      header: "Teams",
+      cell: ({ row }: { row: { original: any } }) => {
+        const match = row.original;
+        const scoreOf = (teamId: number) =>
+          match.scores?.find((score: any) => score.team_id === teamId)
+            ?.score_value;
+        const side = (name: string, teamId: number) => {
+          const won = match.winner_id != null && match.winner_id === teamId;
+          const score = scoreOf(teamId);
+          return (
+            <span
+              className={`flex items-center justify-between gap-4 ${
+                won
+                  ? "font-semibold text-ink"
+                  : match.winner_id != null
+                    ? "text-subtle"
+                    : "text-ink"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                {won && <span className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/30" />}
+                {name}
+              </span>
+              {score != null && <span className="tabular-nums">{score}</span>}
+            </span>
+          );
+        };
+        return (
+          <div className="flex min-w-[180px] max-w-xs flex-col gap-1">
+            {side(match.team1_name, match.team1_id)}
+            {side(match.team2_name, match.team2_id)}
+          </div>
+        );
+      },
+    },
+    {
+      accessorKey: "scheduled_time",
+      header: "When",
+      cell: ({ row }: { row: { original: any } }) =>
+        row.original.scheduled_time ? (
+          <span className="whitespace-nowrap text-subtle">
+            {new Date(row.original.scheduled_time).toLocaleDateString("en-GB", {
+              day: "numeric",
+              month: "short",
+            })}
+            ,{" "}
+            {new Date(row.original.scheduled_time).toLocaleTimeString("en-GB", {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
+          </span>
+        ) : (
+          <span className="text-subtle">–</span>
+        ),
+    },
     {
       accessorKey: "status",
-      header: "STATUS",
+      header: "Status",
       cell: ({ row }: { row: { original: any } }) =>
         getStatusBadge(row.original.status),
     },
-    { accessorKey: "winner_name", header: "WINNER" },
     {
       accessorKey: "details",
-      header: "ACTIONS",
+      header: () => <span className="sr-only">Actions</span>,
       cell: ({ row }: { row: { original: any } }) => {
         const match = row.original;
         const isTeamInMatch =
@@ -177,6 +228,22 @@ export default function TournamentDetails({ params }: TournamentPageProps) {
 
   const tabs: TabsType[] = [
     {
+      key: "Bracket",
+      value: "Bracket",
+      label: "Bracket",
+      component: (
+        <div className="w-full rounded-2xl border border-line bg-white p-5 shadow-soft">
+          {matches.length > 0 ? (
+            <Bracket rounds={toBracket(matches)} />
+          ) : (
+            <p className="p-4 text-center text-sm text-subtle">
+              The bracket is drawn once the tournament starts.
+            </p>
+          )}
+        </div>
+      ),
+    },
+    {
       key: "Matches",
       value: "Matches",
       label: "Matches",
@@ -193,22 +260,6 @@ export default function TournamentDetails({ params }: TournamentPageProps) {
         </div>
       ),
     },
-    {
-      key: "Bracket",
-      value: "Bracket",
-      label: "Bracket",
-      component: (
-        <div className="w-full overflow-x-auto pt-4">
-          {matches.length > 0 ? (
-            <Bracket rounds={toBracket(matches)} />
-          ) : (
-            <p className="p-4 text-muted-foreground">
-              The bracket is drawn once the tournament starts.
-            </p>
-          )}
-        </div>
-      ),
-    },
   ];
 
   if (loading) {
@@ -222,15 +273,40 @@ export default function TournamentDetails({ params }: TournamentPageProps) {
   return (
     <div className="w-full flex flex-col gap-6">
       {tournament && (
-        <div>
-          <h1 className="text-2xl font-normal">{tournament.name}</h1>
-          <p className="text-muted-foreground">{tournament.description}</p>
+        <div className="flex flex-col gap-3">
+          <PageHeader
+            eyebrow="Tournament"
+            title={tournament.name}
+            description={tournament.description}
+          />
+          <div className="flex flex-wrap items-center gap-2 text-sm text-subtle">
+            <StatusBadge status={tournament.status} />
+            {tournament.start_date && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 ring-1 ring-inset ring-line">
+                <CalendarDays className="h-3.5 w-3.5" />
+                {new Date(tournament.start_date).toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "short",
+                })}{" "}
+                –{" "}
+                {new Date(tournament.end_date).toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 ring-1 ring-inset ring-line">
+              <Users className="h-3.5 w-3.5" />
+              {tournament.teams?.length ?? 0} teams
+            </span>
+          </div>
         </div>
       )}
       <TabsModel
         tabs={tabs}
-        defaultTab="Matches"
-        viewPermissions={["Matches", "Bracket"]}
+        defaultTab="Bracket"
+        viewPermissions={["Bracket", "Matches"]}
       />
 
       <SubmitScoreModal

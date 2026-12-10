@@ -32,14 +32,14 @@ const SearchInput = ({ handleSearch, defaultValue = "", placeholder, className =
 
   return (
     <div className="relative">
-      <div className="absolute left-3 top-1/2 -translate-y-1/2 text-foreground">
-        <Search className="h-5 w-5" />
+      <div className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-subtle">
+        <Search className="h-4 w-4" />
       </div>
       <Input
         defaultValue={defaultValue}
         onChange={search}
         placeholder={placeholder}
-        className={`w-80 pl-10 pr-10 ${className}`}
+        className={`w-full sm:w-80 pl-9 pr-10 ${className}`}
       />
       {loading && (
         <div className="absolute right-3 top-1/2 -translate-y-1/2">

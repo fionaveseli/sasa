@@ -64,16 +64,16 @@ export const ShadcnTable = ({
   });
 
   return (
-    <div className="relative flex flex-col h-full">
+    <div className="relative flex flex-col h-full overflow-hidden rounded-2xl border border-line bg-white">
       <div className="flex-1 overflow-auto">
-        <Table className="rounded-md">
+        <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id} className="bg-primary/10">
+              <TableRow key={headerGroup.id} className="bg-surface hover:bg-surface">
                 {headerGroup.headers.map((header) => (
                   <TableHead
                     key={header.id}
-                    className="p-4 text-left text-sm font-semibold"
+                    className="px-4 py-3"
                   >
                     {flexRender(
                       header.column.columnDef.header,
@@ -100,7 +100,7 @@ export const ShadcnTable = ({
                   .getRowModel()
                   .rows.slice(page * size, (page + 1) * size)
                   .map((row) => (
-                    <TableRow key={row.id} className="hover:bg-gray-50">
+                    <TableRow key={row.id} className="hover:bg-surface/70">
                       {row.getVisibleCells().map((cell) => (
                         <TableCell key={cell.id}>
                           {flexRender(
@@ -127,7 +127,7 @@ export const ShadcnTable = ({
       </div>
 
       {!disablePaginations && totalPages > 0 && (
-        <div className="sticky bottom-0 left-0 right-0 bg-white border-t z-10">
+        <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-line z-10">
           <div className="flex justify-center p-2">
             <Paginations
               totalPages={totalPages}

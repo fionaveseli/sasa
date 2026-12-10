@@ -1,7 +1,6 @@
 "use client";
 
 import { AppSidebar } from "@/components/app-sidebar";
-import { Card } from "@/components/ui/card";
 import {
   SidebarProvider,
   SidebarInset,
@@ -98,26 +97,26 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
-        <header className="w-full flex h-12 shrink-0 items-center justify-between px-4 bg-primary-foreground sticky top-0 z-50">
+        <header className="w-full flex h-14 shrink-0 items-center justify-between gap-3 px-4 bg-primary-foreground sticky top-0 z-50">
           <div className="flex items-center gap-2">
-            <SidebarTrigger className="-ml-1" />
+            <SidebarTrigger className="-ml-1 text-white/80 hover:bg-white/10 hover:text-white" />
             <Separator orientation="vertical" className="h-4" />
           </div>
 
           {/* Search Bar */}
           <div className="flex-1 max-w-md mx-4 relative">
             <div className="relative flex items-center">
-              <SearchIcon className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <SearchIcon className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-subtle" />
               <Input
                 type="search"
                 placeholder="Search universities, teams, tournaments..."
-                className="w-full pl-8 pr-8 h-8 border-[#5B4A6B] focus:border-[#5B4A6B] focus:ring-[#5B4A6B]"
+                className="h-9 w-full rounded-full border-transparent pl-9 pr-24"
                 onChange={handleSearch}
                 value={searchQuery}
               />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button className="absolute right-0 top-0 h-8 px-2 border-none border-0 bg-transparent hover:bg-transparent text-muted-foreground focus:ring-0 focus:ring-offset-0 focus:outline-none">
+                  <Button className="absolute right-1 top-1/2 h-7 -translate-y-1/2 rounded-full bg-surface px-3 text-xs text-subtle hover:bg-line focus:ring-0 focus:ring-offset-0 focus:outline-none">
                     {searchType === "all"
                       ? "All"
                       : searchType.charAt(0).toUpperCase() +
@@ -188,19 +187,25 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
 
           {/* Right Section - Notifications and Welcome Message */}
           <div className="flex items-center gap-4">
-            <div className="hidden text-white text-xs font-light sm:block">
-              <div>Enjoy your game</div>
-              <div>
-                {user?.role
-                  ?.replace(/_/g, " ")
-                  .replace(/^\w/, (c) => c.toUpperCase())}
-                , {user?.fullName?.replace(/^\w/, (c) => c.toUpperCase())}
-              </div>{" "}
+            <div className="hidden items-center gap-2.5 sm:flex">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lime text-xs font-semibold text-plum">
+                {userInitials}
+              </span>
+              <div className="leading-tight">
+                <div className="text-sm font-medium text-white">
+                  {user?.fullName}
+                </div>
+                <div className="text-xs text-white/60">
+                  {user?.role
+                    ?.replace(/_/g, " ")
+                    .replace(/^\w/, (c) => c.toUpperCase())}
+                </div>
+              </div>
             </div>
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
-                <button className="inline-flex items-center justify-center w-8 h-8 focus:outline-none data-[state=open]:bg-primary rounded-lg">
-                  <Bell className="h-5 w-5 text-white" />
+                <button aria-label="Notifications" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-white/80 hover:bg-white/10 focus:outline-none data-[state=open]:bg-white/10">
+                  <Bell className="h-5 w-5" />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
@@ -221,10 +226,10 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
             </DropdownMenu>
           </div>
         </header>
-        <div className="w-full p-3 pt-0 flex-1 bg-primary-foreground">
-          <Card className="rounded-lg bg-white min-h-[90vh] w-full overflow-y-auto p-6">
-            {children}
-          </Card>
+        <div className="w-full flex-1 bg-primary-foreground p-2 pt-0 sm:p-3 sm:pt-0">
+          <div className="min-h-[calc(100vh-4.25rem)] w-full overflow-y-auto rounded-3xl bg-surface p-4 sm:p-6 lg:p-8">
+            <div className="mx-auto w-full max-w-7xl">{children}</div>
+          </div>
         </div>
       </SidebarInset>
     </SidebarProvider>

@@ -36,7 +36,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           )}
           <div
             className={cn(
-              "flex h-9 w-full gap-2 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+              "flex h-10 w-full gap-2 rounded-xl border border-input bg-white px-3 py-1 text-base transition-colors focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
               isInvalid ? "border-destructive" : "border-border",
               className
             )}
@@ -48,7 +48,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             )}
             <input
               className={cn(
-                "flex-grow outline-none bg-transparent text-muted-foreground",
+                "flex-grow outline-none bg-transparent text-ink placeholder:text-subtle/70",
                 type === "file" &&
                   "file:cursor-pointer file:border-0 file:bg-background file:bg-striped file:rounded-sm file:h-8 file:px-4 file:mr-2"
               )}

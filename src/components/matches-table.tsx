@@ -1,10 +1,10 @@
 "use client";
 
+import { StatusBadge } from "@/components/status-badge";
 import { getSearchParams } from "@/utils/paginationUtils";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { List } from "lucide-react";
-import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { getTournamentMatches } from "@/api/tournamentService";
 import Table from "./table";
@@ -65,57 +65,7 @@ export default function Matches() {
     },
   ];
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "scheduled":
-        return (
-          <Badge
-            variant="outline"
-            className="bg-yellow-100 text-yellow-800 border-yellow-200"
-          >
-            Scheduled
-          </Badge>
-        );
-      case "in_progress":
-        return (
-          <Badge
-            variant="outline"
-            className="bg-blue-100 text-blue-800 border-blue-200"
-          >
-            In Progress
-          </Badge>
-        );
-      case "pending":
-        return (
-          <Badge
-            variant="outline"
-            className="bg-orange-100 text-orange-800 border-orange-200"
-          >
-            Pending
-          </Badge>
-        );
-      case "completed":
-        return (
-          <Badge
-            variant="outline"
-            className="bg-green-100 text-green-800 border-green-200"
-          >
-            Completed
-          </Badge>
-        );
-      case "disputed":
-        return (
-          <Badge
-            variant="outline"
-            className="bg-red-100 text-red-800 border-red-200"
-          >
-            Disputed
-          </Badge>
-        );
-      default:
-        return <Badge variant="outline">{status}</Badge>;
-    }
-  };
+  const getStatusBadge = (status: string) => <StatusBadge status={status} />;
 
   const formatMatches = (data: any[]) => {
     return data.map((match: any, index: number) => ({

@@ -4,6 +4,8 @@ import JoinTeam from "@/components/dashboard/join-team";
 import CreateTeamModal from "@/components/modal/create-team-modal";
 import SearchInput from "@/components/search-input";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/page-header";
+import { Plus } from "lucide-react";
 import { getCurrentTeam } from "@/api/teamService";
 import { getCurrentUser } from "@/api/userService";
 import { getUniversities, getUniversityTeams } from "@/api/universityService";
@@ -103,25 +105,30 @@ export default function TeamsPage() {
   };
 
   return (
-    <div className="flex flex-col space-y-4">
-      <h1 className="text-2xl font-normal">Teams</h1>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Teams"
+        description="Every team at your university. Teams have two players."
+      />
 
-      <div className="flex justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <SearchInput
           handleSearch={(search: string) => setSearchQuery(search)}
           placeholder="Search teams..."
         />
         {!isUniversityManager && (
-          <Button
-            variant="secondary"
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsModalOpen(true);
-            }}
-            disabled={userTeam !== null || loading}
-          >
-            {userTeam ? "Already in a team" : "Create Team"}
-          </Button>
+          !userTeam && (
+            <Button
+              variant="accent"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsModalOpen(true);
+              }}
+              disabled={loading}
+            >
+              <Plus className="h-4 w-4" /> Create team
+            </Button>
+          )
         )}
       </div>
 
@@ -134,24 +141,20 @@ export default function TeamsPage() {
       ) : (
         <>
           {isUniversityManager && (
-            <div className="bg-purple-50 p-4 rounded-md mb-4">
-              <p className="text-primary">
-                As a University Manager, you can delete teams but cannot join or
-                create teams.
-              </p>
-            </div>
+            <p className="rounded-2xl bg-primary/5 px-4 py-3 text-sm text-primary ring-1 ring-inset ring-primary/10">
+              As a university manager you can remove teams, but you can't join
+              or create them.
+            </p>
           )}
 
           {userTeam && !isUniversityManager && (
-            <div className="bg-purple-50 p-4 rounded-md mb-4">
-              <p className="text-primary">
-                You are currently a member of team{" "}
-                <strong>{userTeam.name}</strong>
-              </p>
-            </div>
+            <p className="rounded-2xl bg-primary/5 px-4 py-3 text-sm text-primary ring-1 ring-inset ring-primary/10">
+              You play for <strong>{userTeam.name}</strong>. Leave it first if
+              you want to join another team.
+            </p>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {teams
               .filter((team) =>
                 team.name.toLowerCase().includes(searchQuery.toLowerCase()),
@@ -179,7 +182,7 @@ export default function TeamsPage() {
             {teams.filter((team) =>
               team.name.toLowerCase().includes(searchQuery.toLowerCase()),
             ).length === 0 && (
-              <p className="col-span-full text-center text-gray-500 py-8">
+              <p className="col-span-full py-8 text-center text-subtle">
                 No teams found.
               </p>
             )}

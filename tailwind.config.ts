@@ -10,6 +10,18 @@ export default {
   theme: {
   	extend: {
   		colors: {
+  			plum: '#200936',
+  			ink: '#1D1430',
+  			lime: {
+  				DEFAULT: '#BAFF26',
+  				100: '#ecfccb',
+  				400: '#a3e635',
+  				500: '#84cc16',
+  				600: '#65a30d'
+  			},
+  			surface: '#F6F4F9',
+  			line: '#ECE7F2',
+  			subtle: '#756A86',
   			background: 'hsl(var(--background))',
   			foreground: 'black',
   			p: '#3A3A3A',
@@ -61,6 +73,9 @@ export default {
   				border: 'hsl(var(--sidebar-border))',
   				ring: 'hsl(var(--sidebar-ring))'
   			}
+  		},
+  		boxShadow: {
+  			soft: '0 1px 2px rgba(32, 9, 54, 0.04), 0 4px 16px -4px rgba(32, 9, 54, 0.08)'
   		},
   		borderRadius: {
   			lg: 'var(--radius)',

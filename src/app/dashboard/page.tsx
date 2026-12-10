@@ -119,9 +119,9 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="flex flex-col space-y-4">
-      <div className="grid min-h-fit grid-cols-1 lg:grid-cols-4 gap-4">
-        <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+    <div className="flex flex-col gap-5">
+      <div className="grid min-h-fit grid-cols-1 gap-5 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:col-span-3">
           <div className="col-span-1 sm:col-span-2 md:col-span-3">
             <BannerCard
               title={title}
@@ -147,7 +147,7 @@ export default function DashboardPage() {
             {upcomingMatch ? (
               <MatchCard match={upcomingMatch} />
             ) : (
-              <div className="p-4 border rounded-md text-center">
+              <div className="rounded-2xl border border-dashed border-line bg-white/60 p-6 text-center text-sm text-subtle">
                 No upcoming matches scheduled
               </div>
             )}
@@ -155,16 +155,24 @@ export default function DashboardPage() {
 
           <div className="col-span-1 sm:col-span-2 md:col-span-3">
             {bracket ? (
-              <BracketCard title={bracketTitle} rounds={bracket} />
+              <BracketCard
+                title={bracketTitle}
+                rounds={bracket}
+                href={
+                  upcomingMatch
+                    ? `/dashboard/tournaments/${upcomingMatch.tournament_id}`
+                    : "/dashboard/tournaments"
+                }
+              />
             ) : (
-              <div className="p-4 border rounded-md text-center">
+              <div className="rounded-2xl border border-dashed border-line bg-white/60 p-6 text-center text-sm text-subtle">
                 No bracket available
               </div>
             )}
           </div>
         </div>
 
-        <div className="lg:col-span-1 flex flex-col gap-4">
+        <div className="flex flex-col gap-5 lg:col-span-1">
           <PerformanceCard
             label={team ? "Wins" : "Played"}
             stats={{
@@ -176,7 +184,7 @@ export default function DashboardPage() {
             <TeamCard team={team} />
           ) : (
             role === "student" && (
-              <div className="p-4 border rounded-md text-center">
+              <div className="rounded-2xl border border-dashed border-line bg-white/60 p-6 text-center text-sm text-subtle">
                 You are not in a team yet
               </div>
             )

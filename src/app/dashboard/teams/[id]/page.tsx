@@ -7,7 +7,9 @@ import { getUniversities, getUniversityTeams } from "@/api/universityService";
 import { getCurrentTournament, getTournamentMatches } from "@/api/tournamentService";
 import type { Match } from "@/api/tournamentService";
 import type { Team } from "@/api/teamService";
-import { Calendar, Trophy, ChevronLeft } from "lucide-react";
+import { Calendar, Trophy, ChevronLeft, Users } from "lucide-react";
+import { StatTile } from "@/components/stat-tile";
+import { PersonAvatar, TeamCrest } from "@/components/team-avatar";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MoonLoader } from "react-spinners";
@@ -138,62 +140,74 @@ export default function TeamPage({ params }: TeamPageProps) {
   };
 
   return (
-    <div>
-      <div className="flex items-center justify-between rounded-full p-2">
-        <div className="flex items-center gap-3">
-          <Button
-            onClick={() => router.push("/dashboard/teams")}
-            className="mr-2"
-            variant="ghost"
-          >
-            <ChevronLeft className="h-8 w-8 color-primary" />
-          </Button>
+    <div className="flex flex-col gap-6">
+      <button
+        type="button"
+        onClick={() => router.push("/dashboard/teams")}
+        className="inline-flex w-fit items-center gap-1 text-sm font-medium text-subtle hover:text-primary"
+      >
+        <ChevronLeft className="h-4 w-4" /> All teams
+      </button>
 
-          <img
-            src={team.logo || "/teamtigers.svg"}
-            alt="Team Logo"
-            className="h-24 w-24 object-cover rounded-full"
-            onError={(e) => {
-              e.currentTarget.src = "/teamtigers.svg";
-            }}
+      <div className="relative overflow-hidden rounded-3xl bg-plum p-6 text-white sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-primary blur-3xl"
+        />
+        <div className="relative flex items-center gap-4">
+          <TeamCrest
+            name={team.name}
+            logo={team.logo}
+            className="h-20 w-20 rounded-3xl ring-4 ring-white/10"
           />
-          <h1 className="text-2xl md:text-4xl">{team.name}</h1>
-        </div>
-      </div>
-
-      <div className="flex items-start mt-4 gap-2">
-        <div className="flex items-center gap-2 bg-gray-100 p-2 rounded-md">
-          <Trophy className="text-yellow-500" />
-          <span>{team.wins || 0} Times Winner</span>
-        </div>
-        {upcomingMatches.length > 0 && (
-          <div className="flex items-center gap-2 bg-gray-100 p-2 rounded-md">
-            <Calendar className="text-blue-500" />
-            <span>{formatMatchDate(upcomingMatches[0].scheduled_time)}</span>
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-lime">Team</p>
+            <h1 className="text-3xl font-semibold tracking-tight">{team.name}</h1>
+            <p className="mt-1 max-w-xl text-sm text-white/70">
+              {team.bio || `Team ${team.name}`}
+            </p>
           </div>
-        )}
+        </div>
       </div>
 
-      <div className="mt-6">
-        <h2 className="text-xl font-semibold">TEAM MEMBERS</h2>
-        <p className="text-gray-600 mt-2">
-          {team.players.map((player) => player.fullName).join(", ")}
-        </p>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatTile icon={Trophy} tone="lime" label="Tournament wins" value={team.wins || 0} />
+        <StatTile icon={Users} label="Players" value={team.players.length} />
+        <StatTile
+          icon={Calendar}
+          tone="plum"
+          label="Next match"
+          value={
+            upcomingMatches.length > 0
+              ? formatMatchDate(upcomingMatches[0].scheduled_time)
+              : "–"
+          }
+        />
       </div>
 
-      <div className="mt-6">
-        <h2 className="text-xl font-semibold">TEAM BIO</h2>
-        <p className="text-gray-600 mt-2">{team.bio || `Team ${team.name}`}</p>
-      </div>
+      <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
+        <h2 className="mb-4 text-lg font-semibold text-ink">Members</h2>
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {team.players.map((player) => (
+            <li key={player.id} className="flex items-center gap-3 rounded-xl bg-surface p-3">
+              <PersonAvatar name={player.fullName} className="h-10 w-10 ring-0" />
+              <div className="min-w-0">
+                <p className="truncate font-medium text-ink">{player.fullName}</p>
+                <p className="truncate text-sm text-subtle">{player.email}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {isTeamMember && (
         <>
           <Button
-            className="mt-6"
-            variant={"secondary"}
+            variant="outline"
+            className="w-fit"
             onClick={() => setIsModalOpen(true)}
           >
-            Leave Team
+            Leave team
           </Button>
 
           <LeaveTeamModal

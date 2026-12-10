@@ -4,6 +4,7 @@ import { useContext, useEffect, useState } from "react";
 
 import { AppContext } from "@/context/app-context";
 import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/page-header";
 import Table from "@/components/table";
 import { getAllUsersFromAllUniversities } from "@/api/userService";
 
@@ -65,7 +66,7 @@ export default function AdminUsers() {
   return (
     <div className="w-full h-full flex flex-col gap-4 overflow-auto">
       <div className="w-full">
-        <h1 className="text-2xl font-normal">All Users</h1>
+        <div className="mb-5"><PageHeader title="All users" description="Everyone on Sasa, across every university." /></div>
         <div className="overflow-x-auto">
           <Table
             columns={columns}
