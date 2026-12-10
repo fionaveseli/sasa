@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { createContext, useEffect, useState } from "react";
-import { redirect, usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { getToken } from "@/utils/services";
 import { Users } from "@/types/dto/users/Users";
 import { TokenType } from "@/types/enums/TokenType";
@@ -36,7 +36,7 @@ export function AppContextProvider({ children }: SettingsProps) {
     try {
       const token = getToken(TokenType.USER);
       if (!token && !publicRoutes.includes(pathname)) {
-        redirect("/login");
+        router.replace("/login");
         return;
       }
 
@@ -60,7 +60,7 @@ export function AppContextProvider({ children }: SettingsProps) {
     } catch (error) {
       console.error('Error updating user data:', error);
       if (!publicRoutes.includes(pathname)) {
-        redirect("/login");
+        router.replace("/login");
       }
     }
   };

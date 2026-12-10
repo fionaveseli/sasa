@@ -5,7 +5,9 @@ import Header from "@/components/header";
 import InfoCard from "@/components/info-card";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { DEMO_MODE } from "@/demo/config";
 import { Star } from "lucide-react";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -24,6 +26,11 @@ export default function Home() {
                 <br /> manage teams, and engage fans—all in one powerful
                 platform.
               </p>
+              {DEMO_MODE && (
+                <Button asChild>
+                  <Link href="/login">Try the demo</Link>
+                </Button>
+              )}
 
               <img src="/homepage.svg" alt="Image" className="max-w-full" />
               <img
@@ -75,8 +82,8 @@ export default function Home() {
                   track tournament progress with ease.
                 </p>
               </div>
-              <Button className="md:ml-auto" variant="outline">
-                Login
+              <Button className="md:ml-auto" variant="outline" asChild>
+                <Link href="/login">Login</Link>
               </Button>
             </div>
           </Card>

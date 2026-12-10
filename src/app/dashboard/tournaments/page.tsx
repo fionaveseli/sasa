@@ -17,13 +17,13 @@ export default function Home() {
       key: "University",
       value: Tabs.University,
       label: "University",
-      component: <University />,
+      component: <University type="university" />,
     },
     {
       key: "International",
       value: Tabs.International,
       label: "International",
-      component: <University />,
+      component: <University type="international" />,
     },
   ];
 

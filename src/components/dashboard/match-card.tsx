@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, Clock } from "lucide-react";
+import Link from "next/link";
 import type { Match } from "@/api/tournamentService";
 
 interface MatchCardProps {
@@ -63,9 +64,12 @@ export default function MatchCard({ match }: MatchCardProps) {
           </span>
         </div>
 
-        <button className="bg-[#C7FF33] text-[#200936] px-4 py-2 font-semibold rounded-3xl shadow-md w-full">
+        <Link
+          href={`/dashboard/tournaments/${match.tournament_id}`}
+          className="text-center bg-[#C7FF33] text-[#200936] px-4 py-2 font-semibold rounded-3xl shadow-md w-full"
+        >
           View Tournament
-        </button>
+        </Link>
       </CardContent>
     </Card>
   );

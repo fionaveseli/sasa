@@ -8,6 +8,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 interface VoteModalProps {
@@ -26,7 +27,7 @@ export default function VoteModal({
 
   const handleConfirmVote = () => {
     if (selectedTeam) {
-      alert(`You voted for: ${selectedTeam}`);
+      toast.success(`You voted for ${selectedTeam}`);
       onVoteSubmit();
       setShowConfirmModal(false);
       setSelectedTeam(null);

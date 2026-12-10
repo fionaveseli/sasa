@@ -68,6 +68,8 @@ export default function TeamsPage() {
 
             if (userTeamData) {
               localStorage.setItem("teamId", String(userTeamData.id));
+            } else {
+              localStorage.removeItem("teamId");
             }
 
             allTeams = allTeams.map((team) => ({

@@ -133,54 +133,98 @@ export const getTournamentMatches = async (
   return response.data;
 };
 
-export const getDashboardStats = async (): Promise<DashboardStats> => {
-  const data = await getCurrentTournament();
-  const tournament = data?.tournaments?.[0] ?? null;
-  const matchesData: Match[] = tournament
-    ? await getTournamentMatches(tournament.id)
-    : [];
-
-  let userTeamIds: number[] = [];
+/** The signed-in user's team id, or null for managers, admins and free agents. */
+const getMyTeamId = async (): Promise<number | null> => {
   try {
-    const userResponse = await axiosInstance.get("/users/me");
-    const universityId = userResponse.data.user?.universityId;
-    const userEmail = userResponse.data.user?.email;
+    const { data } = await axiosInstance.get("/users/me");
+    const { universityId, email } = data.user;
+    if (!universityId) return null;
 
-    if (universityId) {
-      const teamsResponse = await axiosInstance.get(
-        `/universities/${universityId}/teams`,
-      );
-      const teams = teamsResponse.data.teams || [];
-      const userTeam = teams.find((team: any) =>
-        team.players?.some((player: any) => player.email === userEmail),
-      );
-      if (userTeam) {
-        userTeamIds = [userTeam.id];
-      }
-    }
+    const teams = await axiosInstance.get(`/universities/${universityId}/teams`);
+    const mine = teams.data.teams?.find((team: any) =>
+      team.players?.some((player: any) => player.email === email),
+    );
+    return mine?.id ?? null;
   } catch {
-    // proceed with empty team ids
+    return null;
   }
+};
 
-  const totalMatches = matchesData.length;
-  const wins = matchesData.filter(
-    (match) => match.winner_id && userTeamIds.includes(match.winner_id),
-  ).length;
+const getAllMatches = async (): Promise<Match[]> => {
+  const data = await getCurrentTournament();
+  const matches = await Promise.all(
+    (data?.tournaments ?? []).map((t: { id: number }) =>
+      getTournamentMatches(t.id),
+    ),
+  );
+  return matches.flat();
+};
 
-  return { wins, totalMatches, tournaments: 1 };
+const isPlaying = (match: Match, teamId: number) =>
+  match.team1_id === teamId || match.team2_id === teamId;
+
+/** A player's own results, or everyone's for managers and admins. */
+export const getDashboardStats = async (): Promise<DashboardStats> => {
+  const [data, all, teamId] = await Promise.all([
+    getCurrentTournament(),
+    getAllMatches(),
+    getMyTeamId(),
+  ]);
+  const matches = all.filter((match) =>
+    teamId ? isPlaying(match, teamId) : match.team1 && match.team2,
+  );
+
+  return {
+    wins: matches.filter((match) =>
+      teamId ? match.winner_id === teamId : match.winner_id !== null,
+    ).length,
+    totalMatches: matches.length,
+    tournaments: teamId
+      ? new Set(matches.map((match) => match.tournament_id)).size
+      : (data?.tournaments?.length ?? 0),
+  };
 };
 
 export const getUpcomingMatches = async (): Promise<Match[]> => {
-  const data = await getCurrentTournament();
-  const tournament = data?.tournaments?.[0] ?? null;
-  if (!tournament) return [];
+  const [matches, teamId] = await Promise.all([getAllMatches(), getMyTeamId()]);
+  return matches
+    .filter(
+      (match) =>
+        match.status === "scheduled" &&
+        match.team1 &&
+        match.team2 &&
+        new Date(match.scheduled_time) > new Date() &&
+        (!teamId || isPlaying(match, teamId)),
+    )
+    .sort(
+      (a, b) =>
+        new Date(a.scheduled_time).getTime() -
+        new Date(b.scheduled_time).getTime(),
+    );
+};
 
-  const matches = await getTournamentMatches(tournament.id);
-  return matches.filter(
-    (match) =>
-      new Date(match.scheduled_time) > new Date() &&
-      match.status === "scheduled",
-  );
+/** Groups a tournament's matches into the shape the bracket draws. */
+export const toBracket = (matches: Match[]): BracketRound[] => {
+  const last = Math.max(...matches.map((match) => match.round_number));
+  const rounds: Record<number, BracketRound> = {};
+
+  for (const match of matches) {
+    const fromEnd = last - match.round_number;
+    rounds[match.round_number] ??= {
+      title:
+        ["Final", "Semifinals", "Quarterfinals"][fromEnd] ??
+        `Round ${match.round_number}`,
+      seeds: [],
+    };
+    rounds[match.round_number].seeds.push({
+      id: match.id,
+      teams: [
+        { name: match.team1?.name ?? "TBD" },
+        { name: match.team2?.name ?? "TBD" },
+      ],
+    });
+  }
+  return Object.values(rounds);
 };
 
 export const getTournamentBracket = async (): Promise<BracketRound[]> => {
@@ -190,21 +234,7 @@ export const getTournamentBracket = async (): Promise<BracketRound[]> => {
 
   const matches = await getTournamentMatches(tournament.id);
 
-  const rounds = matches.reduce((acc: Record<number, BracketRound>, match) => {
-    if (!acc[match.round_number]) {
-      acc[match.round_number] = {
-        title: `Round ${match.round_number}`,
-        seeds: [],
-      };
-    }
-    acc[match.round_number].seeds.push({
-      id: match.id,
-      teams: [{ name: match.team1?.name }, { name: match.team2?.name }],
-    });
-    return acc;
-  }, {});
-
-  return Object.values(rounds);
+  return toBracket(matches);
 };
 
 export const submitScore = async (

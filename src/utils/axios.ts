@@ -15,7 +15,9 @@ import type {
 import HttpStatusCode from "@/types/enums/HttpStatusCode";
 import axios from "axios";
 import swr from "swr";
-import { deleteToken, getToken } from "./services";
+import { deleteToken } from "./services";
+import { DEMO_MODE } from "@/demo/config";
+import { demoAdapter } from "@/demo/adapter";
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -25,6 +27,7 @@ const USER_KEY = "USER";
 const axiosInstance: AxiosInstance = axios.create({
   baseURL: baseURL,
   timeout: 30000,
+  ...(DEMO_MODE && { adapter: demoAdapter }),
   headers: {
     "Content-Type": "application/json",
   },
@@ -92,7 +95,12 @@ axiosInstance.interceptors.response.use(
         error.message = `${errorData.issues[0].message} on ${errorData.issues[0].path} field`;
       }
 
-      if (error.response.status === HttpStatusCode.NOT_AUTHENTICATED) {
+      // A wrong password is also a 401, but the form shows that one
+      const isSigningIn = error.config?.url?.startsWith("/auth/");
+      if (
+        error.response.status === HttpStatusCode.NOT_AUTHENTICATED &&
+        !isSigningIn
+      ) {
         handleTokenExpiration();
       }
 

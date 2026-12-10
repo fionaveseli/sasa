@@ -1,7 +1,6 @@
 "use client";
 
-import { getTournaments, updateTournamentStatus, registerTeamInTournament } from "@/api/tournamentService";
-import { getUniversityTeams } from "@/api/universityService";
+import { getCurrentTournament, getTournaments, updateTournamentStatus, registerTeamInTournament } from "@/api/tournamentService";
 import { getSearchParams } from "@/utils/paginationUtils";
 import { useSearchParams } from "next/navigation";
 import { useContext, useEffect, useState } from "react";
@@ -14,7 +13,11 @@ import CreateTournamentModal from "../modal/create-tournament-modal";
 import { toast } from "sonner";
 import SearchInput from "../search-input";
 
-export default function Tournament() {
+interface TournamentProps {
+  type: "university" | "international";
+}
+
+export default function Tournament({ type }: TournamentProps) {
   const searchParams = useSearchParams();
   const [page, setPage] = useState<number>(0);
   const [size, setSize] = useState<number>(10);
@@ -22,8 +25,6 @@ export default function Tournament() {
   const [loading, setLoading] = useState<boolean>(true);
   const [tournaments, setTournaments] = useState<any[]>([]);
   const [filteredTournaments, setFilteredTournaments] = useState<any[]>([]);
-  const [teams, setTeams] = useState<any[]>([]);
-  const [filteredTeams, setFilteredTeams] = useState<any[]>([]);
   const { user } = useContext(AppContext);
   const userRole = user?.role;
 
@@ -89,12 +90,15 @@ export default function Tournament() {
           (team: any) => team.id === teamId,
         );
 
-        const canJoin = isStudent && isSameUniversity && !alreadyJoined;
+        const isOpen = tournament.status === "registering";
+        const canJoin =
+          isStudent && isSameUniversity && !alreadyJoined && isOpen;
 
         let label = "Join";
         if (!isStudent) label = "Not Allowed";
         else if (!isSameUniversity) label = "Different University";
         else if (alreadyJoined) label = "Already Joined";
+        else if (!isOpen) label = "Closed";
 
         return (
           <div className="text-center">
@@ -160,6 +164,16 @@ export default function Tournament() {
             Draft
           </Badge>
         );
+      case "registering":
+        return (
+          <Badge
+            variant="outline"
+            className="bg-purple-100 text-purple-800 border-purple-200"
+          >
+            Registering
+          </Badge>
+        );
+      case "active":
       case "in_progress":
         return (
           <Badge
@@ -209,16 +223,15 @@ export default function Tournament() {
     try {
       setLoading(true);
       const universityId = user?.universityId;
-      if (!universityId) {
-        console.error("University ID not found for user.");
-        return;
-      }
-      const response = await getTournaments(universityId);
-      setTournaments(formatTournaments(response.tournaments));
-      setFilteredTournaments(formatTournaments(response.tournaments));
-      console.log("Raw tournaments from API:", response.tournaments);
-      const formattedTournaments = formatTournaments(response.tournaments);
-      console.log("Formatted tournaments:", formattedTournaments);
+      // Admins have no university of their own, so they see all of them
+      const response = universityId
+        ? await getTournaments(universityId)
+        : await getCurrentTournament();
+      const formattedTournaments = formatTournaments(
+        response.tournaments.filter(
+          (tournament: any) => tournament.type === type,
+        ),
+      );
       setTournaments(formattedTournaments);
       setFilteredTournaments(formattedTournaments);
     } catch (error) {
@@ -280,44 +293,14 @@ export default function Tournament() {
     fetchTournaments();
   }, []);
 
-  useEffect(() => {
-    const fetchTeams = async () => {
-      try {
-        if (!user?.universityId) {
-          console.error("University ID not found for user.");
-          return;
-        }
-
-        const { teams: fetchedTeams } = await getUniversityTeams(user.universityId);
-
-        setTeams(fetchedTeams);
-        setFilteredTeams(fetchedTeams);
-      } catch (error) {
-        console.error("Error fetching university teams:", error);
-      }
-    };
-
-    fetchTeams();
-  }, [user]);
-
   return (
     <div className="w-full h-full flex flex-col gap-4 overflow-auto">
       <div className="w-full">
         <div className="overflow-x-auto flex-col">
           <div className="flex justify-end">
-            <CreateTournamentModal />
+            <CreateTournamentModal onCreated={fetchTournaments} />
           </div>
           <div className="flex gap-2 pb-2">
-            <SearchInput
-              handleSearch={(search: string) => {
-                const searchTerm = search.toLowerCase().trim();
-                const filtered = teams.filter((team) =>
-                  team.name.toLowerCase().includes(searchTerm),
-                );
-                setFilteredTeams(filtered);
-              }}
-              placeholder="Search teams by exact name..."
-            />
             <SearchInput
               handleSearch={(search: string) => {
                 const searchTerm = search.toLowerCase().trim();

@@ -2,7 +2,15 @@
 
 Sasa is a modern web application for organizing and managing board game tournaments.  
 This repository contains **only the frontend** built with **Next.js**, **TypeScript**, and **TailwindCSS**.  
-The backend is not yet implemented.
+
+## Demo mode
+
+Sasa runs on sample data out of the box, so it needs no server. Open `/login` and pick
+a demo account (student, university manager or admin). Changes are kept in the visitor's own
+browser; "Reset demo data" in the account menu starts over. The mock backend lives in `src/demo`
+and follows `API_CONTRACT.md`.
+
+To use the real backend, set `NEXT_PUBLIC_DEMO_MODE=false` and `NEXT_PUBLIC_API_URL`.
 
 ---
 

@@ -7,14 +7,19 @@ import { getUniversities, getUniversityTeams } from "@/api/universityService";
 import type { University } from "@/api/universityService";
 import type { Team } from "@/api/teamService";
 import CreateTeamModal from "@/components/modal/create-team-modal";
+import { useUniversityMatches } from "@/hooks/use-university-matches";
 import { MoonLoader } from "react-spinners";
 import TabContentTransition from "@/components/university/university-animation";
+import { Bracket } from "@sportsgram/brackets";
 import PathDrawing from "@/components/university/path-drawing";
 
 export default function UniversityPage() {
   const [university, setUniversity] = useState<University | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { bracket, bracketTitle, nextMatch, votes } = useUniversityMatches(
+    university?.id,
+  );
   const [teams, setTeams] = useState<Team[]>([]);
   const [activeTab, setActiveTab] = useState("bracket");
   const [isCreateTeamModalOpen, setIsCreateTeamModalOpen] = useState(false);
@@ -77,7 +82,6 @@ export default function UniversityPage() {
     <TabContentTransition>
       {teams.length === 0 ? (
         <div className="flex flex-col items-center p-6 rounded-lg bg-gray-100">
-          <img src="/empty-teams.svg" alt="No Teams" className="w-32 mb-4" />
           <p className="text-gray-600">No teams found for this university.</p>
         </div>
       ) : (
@@ -87,7 +91,7 @@ export default function UniversityPage() {
             <div>
               <h4 className="text-md font-bold">Top Team</h4>
               <p className="text-sm text-gray-600">
-                {teams.sort((a, b) => (b.wins || 0) - (a.wins || 0))[0]?.name}
+                {[...teams].sort((a, b) => (b.wins || 0) - (a.wins || 0))[0]?.name}
               </p>
             </div>
             <Trophy className="text-yellow-400 w-8 h-8" />
@@ -122,15 +126,18 @@ export default function UniversityPage() {
   const renderBracketTab = () => (
     <TabContentTransition>
       <div className="mt-4 bg-gray-100 p-4 rounded-lg">
-        <h3 className="text-lg font-semibold mb-2">Tournament Bracket</h3>
-        <div className="flex flex-col items-center p-6 rounded-lg bg-gray-100">
-          <img
-            src="/empty-bracket.svg"
-            alt="No Matches"
-            className="w-32 mb-4"
-          />
-          <p className="text-gray-600">No upcoming matches scheduled.</p>
-        </div>
+        <h3 className="text-lg font-semibold mb-2">
+          {bracketTitle || "Tournament Bracket"}
+        </h3>
+        {bracket.length > 0 ? (
+          <div className="overflow-x-auto">
+            <Bracket rounds={bracket} />
+          </div>
+        ) : (
+          <p className="p-6 text-center text-gray-600">
+            No upcoming matches scheduled.
+          </p>
+        )}
       </div>
     </TabContentTransition>
   );
@@ -139,11 +146,6 @@ export default function UniversityPage() {
     <TabContentTransition>
       {teams.length === 0 ? (
         <div className="flex flex-col items-center p-6 rounded-lg bg-gray-100">
-          <img
-            src="/empty-support.svg"
-            alt="No Support"
-            className="w-32 mb-4"
-          />
           <p className="text-gray-600">No teams signed yet.</p>
         </div>
       ) : (
@@ -159,7 +161,7 @@ export default function UniversityPage() {
               </div>
               <div className="flex items-center gap-2">
                 <Heart className="text-pink-500 h-4 w-4" />
-                <span>0</span>
+                <span>{votes[team.id] ?? 0}</span>
               </div>
             </div>
           ))}
@@ -176,13 +178,13 @@ export default function UniversityPage() {
         style={{ backgroundColor: university?.banner_color || "#e37339" }}
       >
         <img
-          src={university?.logo || "/default-banner.jpg"}
+          src={university?.logo || "/logo1.svg"}
           alt="University Banner"
           className="absolute w-full h-full object-cover opacity-20"
         />
         <div className="relative flex flex-col items-center text-white text-center">
           <img
-            src={university?.logo || "/default-university-logo.png"}
+            src={university?.logo || "/logo1.svg"}
             alt="University Logo"
             className="h-16 mb-2"
           />
@@ -196,7 +198,9 @@ export default function UniversityPage() {
         <div className="bg-white rounded-xl shadow p-5 flex items-center gap-4">
           <Trophy className="text-yellow-400 w-10 h-10" />
           <div className="flex flex-col justify-center">
-            <p className="text-xl font-bold">0</p>
+            <p className="text-xl font-bold">
+              {teams.reduce((sum, team) => sum + (team.wins || 0), 0)}
+            </p>
             <p className="text-gray-500 text-sm">Tournament Wins</p>
           </div>
         </div>
@@ -204,7 +208,7 @@ export default function UniversityPage() {
         <div className="bg-white rounded-xl shadow p-5 flex items-center gap-4">
           <Calendar className="text-gray-400 w-10 h-10" />
           <div className="flex flex-col justify-center">
-            <p className="text-lg font-semibold">TBD</p>
+            <p className="text-lg font-semibold">{nextMatch}</p>
             <p className="text-gray-500 text-sm">Next Match</p>
           </div>
         </div>
@@ -222,7 +226,7 @@ export default function UniversityPage() {
       {/* University Bio + Teams Panel */}
       <div className="flex gap-8 mt-6">
         {/* Left side - Bio + Tabs (vertical) */}
-        <div className="flex-1 flex flex-col">
+        <div className="min-w-0 flex-1 flex flex-col gap-6">
           {/* University Bio */}
           <div>
             <h2 className="text-lg font-semibold uppercase">UNIVERSITY BIO</h2>
@@ -258,7 +262,7 @@ export default function UniversityPage() {
         </div>
 
         {/* Right side - FIXED HEIGHT content */}
-        <div className="w-[360px] top-0">
+        <div className="hidden w-[360px] shrink-0 xl:block">
           <div className="bg-white p-6 flex items-center justify-center text-gray-400">
             <PathDrawing dynamicColor={university?.banner_color || "#00CFFF"} />
           </div>

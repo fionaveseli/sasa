@@ -25,6 +25,7 @@ export default function DashboardPage() {
   const [upcomingMatch, setUpcomingMatch] = useState<Match | null>(null);
   const [team, setTeam] = useState<Team | null>(null);
   const [bracket, setBracket] = useState<BracketRound[] | null>(null);
+  const [bracketTitle, setBracketTitle] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -60,6 +61,7 @@ export default function DashboardPage() {
           const data = await getCurrentTournament();
           const tournamentData = data?.tournaments?.[0] ?? null;
           if (tournamentData) {
+            setBracketTitle(tournamentData.name);
             matchesData = await getUpcomingMatches();
             bracketData = await getTournamentBracket();
           }
@@ -129,7 +131,7 @@ export default function DashboardPage() {
             />
           </div>
           <StatsCard
-            title="No. of Wins"
+            title={team ? "No. of Wins" : "Matches Played"}
             value={stats?.wins.toString() || "0"}
           />
           <StatsCard
@@ -153,7 +155,7 @@ export default function DashboardPage() {
 
           <div className="col-span-1 sm:col-span-2 md:col-span-3">
             {bracket ? (
-              <BracketCard rounds={bracket} />
+              <BracketCard title={bracketTitle} rounds={bracket} />
             ) : (
               <div className="p-4 border rounded-md text-center">
                 No bracket available
@@ -164,6 +166,7 @@ export default function DashboardPage() {
 
         <div className="lg:col-span-1 flex flex-col gap-4">
           <PerformanceCard
+            label={team ? "Wins" : "Played"}
             stats={{
               wins: stats?.wins || 0,
               totalMatches: stats?.totalMatches || 0,
@@ -172,9 +175,11 @@ export default function DashboardPage() {
           {team ? (
             <TeamCard team={team} />
           ) : (
-            <div className="p-4 border rounded-md text-center">
-              No team information available
-            </div>
+            role === "student" && (
+              <div className="p-4 border rounded-md text-center">
+                You are not in a team yet
+              </div>
+            )
           )}
         </div>
       </div>
