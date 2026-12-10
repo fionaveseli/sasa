@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { toast } from "sonner";
+import { uploadLogo } from "@/api/uploadService";
 import { submitScore } from "@/api/tournamentService";
 
 interface SubmitScoreModalProps {
@@ -45,21 +46,8 @@ export default function SubmitScoreModal({
     setError(null);
 
     try {
-      const formData = new FormData();
-      formData.append("image", proofImage);
-
-      const imgbbApiKey = "1e100bc14599aee8536fc2510b09f5dc";
-
-      const uploadRes = await fetch(
-        `https://api.imgbb.com/1/upload?key=${imgbbApiKey}`,
-        {
-          method: "POST",
-          body: formData,
-        },
-      );
-
-      const uploadData = await uploadRes.json();
-      const imageUrl = uploadData.data?.url;
+      const uploadData = await uploadLogo(proofImage);
+      const imageUrl = uploadData.file?.url;
 
       if (!imageUrl) {
         throw new Error("Image upload failed");

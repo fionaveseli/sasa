@@ -1,7 +1,12 @@
 "use client";
 
 import { use, useContext, useEffect, useState } from "react";
-import { getTournamentMatches, updateMatchStatus } from "@/api/tournamentService";
+import {
+  getCurrentTournament,
+  getTournamentMatches,
+  toBracket,
+  updateMatchStatus,
+} from "@/api/tournamentService";
 import { AppContext } from "@/context/app-context";
 import Table from "@/components/table";
 import { Button } from "@/components/ui/button";
@@ -9,7 +14,7 @@ import TabsModel from "@/components/tabs-model";
 import SubmitScoreModal from "@/components/modal/submit-score-modal";
 import ScoreDisputeModal from "@/components/modal/score-dispute-modal";
 import type { TabsType } from "@/types/dto/TabsType";
-import { Bracket, IRoundProps } from "@sportsgram/brackets";
+import { Bracket } from "@sportsgram/brackets";
 import { MoonLoader } from "react-spinners";
 import { toast } from "sonner";
 
@@ -24,6 +29,7 @@ export default function TournamentDetails({ params }: TournamentPageProps) {
   const { user } = useContext(AppContext);
   const userTeamId = Number(localStorage.getItem("teamId"));
 
+  const [tournament, setTournament] = useState<any | null>(null);
   const [matches, setMatches] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
@@ -52,6 +58,8 @@ export default function TournamentDetails({ params }: TournamentPageProps) {
       setLoading(true);
       const matches = await getTournamentMatches(Number(id));
       setMatches(matches ?? []);
+      const { tournaments } = await getCurrentTournament();
+      setTournament(tournaments.find((t: any) => t.id === Number(id)) ?? null);
     } catch (error) {
       console.error("Error fetching matches:", error);
     } finally {
@@ -70,8 +78,8 @@ export default function TournamentDetails({ params }: TournamentPageProps) {
       match_number: match.match_number,
       team1_id: match.team1_id,
       team2_id: match.team2_id,
-      team1_name: match.team1?.name || `Team ${match.team1_id}`,
-      team2_name: match.team2?.name || `Team ${match.team2_id}`,
+      team1_name: match.team1?.name || "TBD",
+      team2_name: match.team2?.name || "TBD",
       status: match.status,
       winner_name: match.winner?.name || "-",
       scores: match.scores || [],
@@ -116,7 +124,10 @@ export default function TournamentDetails({ params }: TournamentPageProps) {
           match.team1_id === userTeamId || match.team2_id === userTeamId;
 
         const isManager = user?.role === "university_manager";
-        const isPending = match.status === "pending";
+        const canStart =
+          ["pending", "scheduled"].includes(match.status) &&
+          match.team1_id &&
+          match.team2_id;
         const isInProgress = match.status === "in_progress";
 
         const conflicting =
@@ -136,7 +147,7 @@ export default function TournamentDetails({ params }: TournamentPageProps) {
               </Button>
             )}
 
-            {isManager && isPending && (
+            {isManager && canStart && (
               <Button
                 size="sm"
                 variant="outline"
@@ -164,28 +175,6 @@ export default function TournamentDetails({ params }: TournamentPageProps) {
     },
   ];
 
-  const groupedMatchesByRound = matches.reduce((acc: any, match: any) => {
-    if (!acc[match.round_number]) {
-      acc[match.round_number] = [];
-    }
-    acc[match.round_number].push({
-      id: match.id,
-      date: new Date().toISOString(),
-      teams: [
-        { name: match.team1?.name || `Team ${match.team1_id}` },
-        { name: match.team2?.name || `Team ${match.team2_id}` },
-      ],
-    });
-    return acc;
-  }, {});
-
-  const rounds: IRoundProps[] = Object.keys(groupedMatchesByRound)
-    .sort((a, b) => Number(a) - Number(b))
-    .map((roundNumber) => ({
-      title: `Round ${roundNumber}`,
-      seeds: groupedMatchesByRound[roundNumber],
-    }));
-
   const tabs: TabsType[] = [
     {
       key: "Matches",
@@ -210,7 +199,13 @@ export default function TournamentDetails({ params }: TournamentPageProps) {
       label: "Bracket",
       component: (
         <div className="w-full overflow-x-auto pt-4">
-          <Bracket rounds={rounds} />
+          {matches.length > 0 ? (
+            <Bracket rounds={toBracket(matches)} />
+          ) : (
+            <p className="p-4 text-muted-foreground">
+              The bracket is drawn once the tournament starts.
+            </p>
+          )}
         </div>
       ),
     },
@@ -226,6 +221,12 @@ export default function TournamentDetails({ params }: TournamentPageProps) {
 
   return (
     <div className="w-full flex flex-col gap-6">
+      {tournament && (
+        <div>
+          <h1 className="text-2xl font-normal">{tournament.name}</h1>
+          <p className="text-muted-foreground">{tournament.description}</p>
+        </div>
+      )}
       <TabsModel
         tabs={tabs}
         defaultTab="Matches"

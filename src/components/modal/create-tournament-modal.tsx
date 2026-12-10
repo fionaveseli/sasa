@@ -20,14 +20,18 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { AppContext } from "@/context/app-context";
 import { createTournament } from "@/api/tournamentService";
-import { useRouter } from "next/navigation";
 import { useContext, useState, useEffect } from "react";
 import { toast } from "sonner";
 
-export default function CreateTournamentModal() {
+interface CreateTournamentModalProps {
+  onCreated?: () => void;
+}
+
+export default function CreateTournamentModal({
+  onCreated,
+}: CreateTournamentModalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
   const { user } = useContext(AppContext);
   const userRole = user?.role;
 
@@ -65,7 +69,7 @@ export default function CreateTournamentModal() {
       const response = await createTournament(formData);
       if (response) {
         setIsOpen(false);
-        router.refresh();
+        onCreated?.();
       }
     } catch (error) {
       console.error("Error creating tournament:", error);

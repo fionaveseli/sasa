@@ -9,6 +9,7 @@ interface StatsCardProps {
 const getIcon = (title: string) => {
   switch (title) {
     case "No. of Wins":
+    case "Matches Played":
       return <PartyPopper className="w-10 h-10 text-[#4F1787]" />;
     case "Total Matches":
       return <Gamepad2 className="w-10 h-10 text-[#4F1787]" />;

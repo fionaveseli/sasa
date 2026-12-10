@@ -75,10 +75,13 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
       } else {
         router.push(`/dashboard/universities/${id}`);
       }
+    } else if (type === "users") {
+      router.push("/dashboard/users");
     } else {
       router.push(`/dashboard/${type}/${id}`);
     }
     setSearchResults(null);
+    setSearchQuery("");
   };
 
   const getInitials = (name: string) => {
@@ -185,7 +188,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
 
           {/* Right Section - Notifications and Welcome Message */}
           <div className="flex items-center gap-4">
-            <div className="text-white text-xs font-light">
+            <div className="hidden text-white text-xs font-light sm:block">
               <div>Enjoy your game</div>
               <div>
                 {user?.role

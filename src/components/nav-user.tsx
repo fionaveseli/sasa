@@ -6,11 +6,16 @@ import {
   ChevronsUpDown,
   CreditCard,
   LogOut,
+  RefreshCw,
+  RotateCcw,
   Settings,
   Sparkles,
   User,
 } from "lucide-react";
 
+import { clearSession, signIn } from "@/utils/session";
+import { DEMO_ACCOUNTS, DEMO_MODE } from "@/demo/config";
+import { resetDemo } from "@/demo/server";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -41,12 +46,20 @@ export const settings = () => {
 };
 
 export const logout = () => {
-  localStorage.removeItem("token");
-  localStorage.removeItem("teamid");
-  localStorage.removeItem("USER");
+  clearSession();
   if (typeof window !== "undefined") {
     window.location.href = "/login";
   }
+};
+
+const switchDemoAccount = async (email: string) => {
+  await signIn(email, "");
+  window.location.href = "/dashboard";
+};
+
+const restartDemo = () => {
+  resetDemo();
+  window.location.href = "/dashboard";
 };
 
 export function NavUser({
@@ -113,6 +126,28 @@ export function NavUser({
                 Settings
               </DropdownMenuItem>
             </DropdownMenuGroup>
+            {DEMO_MODE && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  {DEMO_ACCOUNTS.filter(({ email }) => email !== user.email).map(
+                    ({ email, label }) => (
+                      <DropdownMenuItem
+                        key={email}
+                        onClick={() => switchDemoAccount(email)}
+                      >
+                        <RefreshCw />
+                        View as {label.toLowerCase()}
+                      </DropdownMenuItem>
+                    ),
+                  )}
+                  <DropdownMenuItem onClick={restartDemo}>
+                    <RotateCcw />
+                    Reset demo data
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={logout}>
               <LogOut />
